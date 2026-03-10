@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[EdUHK] Response Data Dashboard — Uzbekistan</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --flag-blue:   #1A96D4;
+      --flag-green:  #3BB550;
+      --flag-red:    #CE1126;
+      --flag-white:  #FFFFFF;
+
+      --blue-dark:   #0a5c84;
+      --blue-mid:    #50c2f0;
+      --blue-soft:   #a6dff7;
+      --blue-bg:     #eaf6fd;
+      --green-dark:  #1a6b2e;
+      --green-mid:   #65d97a;
+      --green-soft:  #b6edbf;
+      --red-soft:    #f08080;
+
+      --gray-700: #374151;
+      --gray-500: #6B7280;
+      --gray-300: #D1D5DB;
+      --gray-100: #F3F4F6;
+      --bg:       #eaf6fd;
+      --card:     #FFFFFF;
+      --border:   #c2e6f7;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(160deg, #07395a 0%, #0d6ea0 40%, #1A96D4 70%, #0f5d88 100%);
+      color: #fff;
+      padding: 2.25rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        90deg, transparent, transparent 40px,
+        rgba(59,181,80,0.055) 40px, rgba(59,181,80,0.055) 41px
+      );
+      pointer-events: none;
+    }
+
+    /* Uzbekistan flag stripe: blue | thin-red | white | thin-red | green */
+    .header-stripe {
+      display: flex; width: 108px; height: 6px;
+      margin: 0 auto 1rem; border-radius: 3px; overflow: hidden;
+    }
+    .s-b  { flex: 6;   background: var(--flag-blue); }
+    .s-r1 { flex: 0.3; background: var(--flag-red); }
+    .s-w  { flex: 3;   background: #fff; }
+    .s-r2 { flex: 0.3; background: var(--flag-red); }
+    .s-g  { flex: 4;   background: var(--flag-green); }
+
+    .header-flag { font-size: 2.6rem; margin-bottom: 0.4rem; }
+    header h1 {
+      font-size: clamp(1.1rem, 3.2vw, 1.75rem);
+      font-weight: 800; letter-spacing: -0.01em; color: #fff;
+    }
+    header h1 span { color: #a8e8ff; }
+    header .sub1 { font-size: 0.9rem; color: rgba(255,255,255,0.75); margin-top: 0.35rem; }
+    header .n-pill {
+      display: inline-block; margin-top: 0.85rem;
+      background: rgba(59,181,80,0.15);
+      border: 1px solid rgba(59,181,80,0.5);
+      border-radius: 999px; padding: 0.3rem 1.2rem;
+      font-size: 0.85rem; color: #9ff0b5;
+      letter-spacing: 0.04em; font-weight: 600;
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+    /* ── FLAG STRIP ── */
+    .flag-strip {
+      display: flex; height: 4px; border-radius: 2px;
+      overflow: hidden; margin-bottom: 1.5rem;
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin: 1.5rem 0 0.9rem;
+    }
+    .section-divider span {
+      font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--flag-blue);
+    }
+    .section-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--flag-blue) 0%, transparent 100%);
+    }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem; margin-bottom: 1rem;
+    }
+    .stat-card {
+      background: var(--card); border-radius: 14px;
+      padding: 1.25rem 1rem;
+      box-shadow: 0 2px 8px rgba(26,150,212,0.13);
+      border-top: 4px solid var(--flag-blue);
+      position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content: ''; position: absolute;
+      bottom: 0; right: 0; width: 50px; height: 50px;
+      background: radial-gradient(circle at bottom right, rgba(26,150,212,0.09), transparent 70%);
+      border-radius: 50%;
+    }
+    .stat-card:nth-child(2) { border-color: var(--flag-green); }
+    .stat-card:nth-child(2)::after { background: radial-gradient(circle at bottom right, rgba(59,181,80,0.1), transparent 70%); }
+    .stat-card:nth-child(3) { border-color: var(--blue-mid); }
+    .stat-card:nth-child(3)::after { background: radial-gradient(circle at bottom right, rgba(80,194,240,0.1), transparent 70%); }
+    .stat-card:nth-child(4) { border-color: var(--flag-green); }
+    .stat-card:nth-child(4)::after { background: radial-gradient(circle at bottom right, rgba(59,181,80,0.09), transparent 70%); }
+
+    .stat-val { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 900; color: #0a1a2e; line-height: 1.05; }
+    .stat-label { font-size: 0.78rem; color: var(--gray-500); margin-top: 0.4rem; line-height: 1.45; font-weight: 600; }
+    .stat-sub { font-size: 0.7rem; color: #a0aec0; margin-top: 0.15rem; }
+
+    /* ── INFO BADGES ── */
+    .info-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem; margin-bottom: 1rem;
+    }
+    .info-badge {
+      background: var(--card); border-radius: 12px;
+      padding: 1rem 1.2rem;
+      box-shadow: 0 2px 8px rgba(26,150,212,0.1);
+      display: flex; align-items: center; gap: 0.85rem;
+      border-left: 3px solid var(--flag-blue);
+    }
+    .info-badge:nth-child(2) { border-color: var(--flag-green); }
+    .info-badge:nth-child(3) { border-color: var(--blue-mid); }
+    .badge-icon { font-size: 1.6rem; }
+    .badge-pct { font-size: 1.55rem; font-weight: 800; color: #0a1a2e; line-height: 1.1; }
+    .badge-desc { font-size: 0.75rem; color: var(--gray-500); line-height: 1.45; margin-top: 0.1rem; }
+
+    /* ── CHARTS ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem; margin-bottom: 1.25rem;
+    }
+    .chart-card {
+      background: var(--card); border-radius: 14px;
+      padding: 1.3rem;
+      box-shadow: 0 2px 8px rgba(26,150,212,0.1);
+    }
+    .chart-card.full { grid-column: 1 / -1; }
+    .chart-head { margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+    .chart-title {
+      font-size: 0.92rem; font-weight: 700; color: #0a1a2e;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .chart-title::before {
+      content: ''; display: inline-block;
+      width: 10px; height: 10px;
+      background: var(--flag-blue);
+      border-radius: 2px; flex-shrink: 0;
+    }
+    .chart-sub { font-size: 0.74rem; color: var(--gray-500); margin-top: 0.25rem; padding-left: 1.125rem; }
+    .chart-wrap { position: relative; width: 100%; }
+
+    /* ── INSTITUTION LIST ── */
+    .inst-list { margin-top: 0.5rem; }
+    .inst-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+    }
+    .inst-row:last-child { border-bottom: none; }
+    .inst-rank {
+      min-width: 22px; font-size: 0.75rem; font-weight: 700;
+      color: #fff; background: var(--flag-blue);
+      border-radius: 4px; text-align: center; padding: 1px 4px;
+    }
+    .inst-name { flex: 1; font-size: 0.82rem; color: var(--gray-700); }
+    .inst-bar-bg { width: 110px; height: 8px; background: var(--gray-100); border-radius: 999px; overflow: hidden; }
+    .inst-bar { height: 100%; border-radius: 999px; }
+    .inst-count { min-width: 28px; font-size: 0.82rem; font-weight: 800; color: #0a1a2e; text-align: right; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 1.25rem 1rem;
+      font-size: 0.72rem; color: var(--gray-500);
+      border-top: 1px solid var(--border); background: #fff;
+    }
+    .footer-strip {
+      display: flex; height: 3px; width: 108px;
+      margin: 0.6rem auto 0; border-radius: 2px; overflow: hidden;
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid  { grid-template-columns: repeat(2, 1fr); }
+      .info-row    { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .inst-bar-bg { width: 60px; }
+    }
+    @media (max-width: 360px) {
+      .info-row   { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe">
+    <div class="s-b"></div><div class="s-r1"></div>
+    <div class="s-w"></div><div class="s-r2"></div>
+    <div class="s-g"></div>
+  </div>
+  <div class="header-flag">🇺🇿</div>
+  <h1>[EdUHK] Response Data Dashboard — <span>Uzbekistan</span></h1>
+  <div class="sub1">Faculty Survey · Uzbekistani Universities · 2026</div>
+  <div class="n-pill">n = 43 respondents</div>
+</header>
+
+<main>
+
+  <!-- Uzbekistan flag strip: blue | thin-red | white | thin-red | green -->
+  <div class="flag-strip">
+    <div style="background:#1A96D4;flex:6;"></div>
+    <div style="background:#CE1126;flex:0.3;"></div>
+    <div style="background:#fff;flex:3;"></div>
+    <div style="background:#CE1126;flex:0.3;"></div>
+    <div style="background:#3BB550;flex:4;"></div>
+  </div>
+
+  <!-- KEY STATISTICS -->
+  <div class="section-divider"><span>Key Statistics</span></div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val">43</div>
+      <div class="stat-label">Total Respondents</div>
+      <div class="stat-sub">Across 14 institutions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">30–39</div>
+      <div class="stat-label">Dominant Age Group</div>
+      <div class="stat-sub">39.5% of all respondents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">44.2%</div>
+      <div class="stat-label">Daily GenAI Users</div>
+      <div class="stat-sub">Use GenAI ≥ once per day</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">53.5%</div>
+      <div class="stat-label">Using GenAI 1–2 Years</div>
+      <div class="stat-sub">Majority adoption window</div>
+    </div>
+  </div>
+
+  <!-- RESPONDENT PROFILE -->
+  <div class="section-divider"><span>Respondent Profile</span></div>
+  <div class="info-row">
+    <div class="info-badge">
+      <div class="badge-icon">👨‍🏫</div>
+      <div>
+        <div class="badge-pct">60.5%</div>
+        <div class="badge-desc">Male respondents (26 of 43)</div>
+      </div>
+    </div>
+    <div class="info-badge">
+      <div class="badge-icon">🕐</div>
+      <div>
+        <div class="badge-pct">53.5%</div>
+        <div class="badge-desc">Taught &lt; 1 year with GenAI tools</div>
+      </div>
+    </div>
+    <div class="info-badge">
+      <div class="badge-icon">📚</div>
+      <div>
+        <div class="badge-pct">30.2%</div>
+        <div class="badge-desc">Have 6–10 years teaching experience</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMOGRAPHICS -->
+  <div class="section-divider"><span>Demographics</span></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Gender Distribution</div>
+        <div class="chart-sub">Survey respondents by gender</div>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="genderChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Age Distribution</div>
+        <div class="chart-sub">Respondents by age group</div>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="ageChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHING & GENAI USE -->
+  <div class="section-divider"><span>Teaching &amp; GenAI Use</span></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Academic Discipline</div>
+        <div class="chart-sub">Field of teaching (top categories)</div>
+      </div>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="disciplineChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">GenAI Usage Frequency</div>
+        <div class="chart-sub">How often do you use GenAI?</div>
+      </div>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="freqChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE & ADOPTION -->
+  <div class="section-divider"><span>Experience &amp; Adoption</span></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Years of Using GenAI</div>
+        <div class="chart-sub">Respondents by GenAI adoption duration</div>
+      </div>
+      <div class="chart-wrap" style="height:230px;">
+        <canvas id="genaiYearsChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Teaching Experience</div>
+        <div class="chart-sub">Years of teaching vs. years teaching with GenAI</div>
+      </div>
+      <div class="chart-wrap" style="height:230px;">
+        <canvas id="teachingChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTITUTIONS -->
+  <div class="section-divider"><span>Institutions</span></div>
+  <div class="chart-card full">
+    <div class="chart-head">
+      <div class="chart-title">Top Institutions</div>
+      <div class="chart-sub">By number of respondents</div>
+    </div>
+    <div class="inst-list" id="instList"></div>
+  </div>
+
+</main>
+
+<footer>
+  Dashboard generated from EdUHK_Uzbekistan_Psychometric Test_Final Report.xlsx · All data anonymised · March 2026
+  <div class="footer-strip">
+    <div style="background:#1A96D4;flex:6;"></div>
+    <div style="background:#CE1126;flex:0.3;"></div>
+    <div style="background:#fff;flex:3;"></div>
+    <div style="background:#CE1126;flex:0.3;"></div>
+    <div style="background:#3BB550;flex:4;"></div>
+  </div>
+</footer>
+
+<script>
+  const N = 43;
+
+  /* ── Uzbekistan flag palette ── */
+  const BLUE      = '#1A96D4';
+  const BLUE_DARK = '#0a5c84';
+  const BLUE_MID  = '#50c2f0';
+  const BLUE_SOFT = '#a6dff7';
+  const GREEN      = '#3BB550';
+  const GREEN_DARK = '#1a6b2e';
+  const GREEN_MID  = '#65d97a';
+  const RED        = '#CE1126';
+  const RED_SOFT   = '#f08080';
+  const GRAY_DK    = '#374151';
+  const GRAY_MD    = '#6B7280';
+  const GRAY_LT    = '#9CA3AF';
+
+  const base = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { font: { size: 11 }, padding: 10 } } }
+  };
+
+  /* ── GENDER (Male 26, Female 17) ── */
+  new Chart(document.getElementById('genderChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Male (26)', 'Female (17)'],
+      datasets: [{
+        data: [26, 17],
+        backgroundColor: [BLUE, GREEN],
+        borderWidth: 3, borderColor: '#fff', hoverOffset: 6
+      }]
+    },
+    options: {
+      ...base, cutout: '62%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+        tooltip: {
+          callbacks: { label: ctx => ` ${ctx.label.split('(')[0].trim()}: ${ctx.raw} (${(ctx.raw/N*100).toFixed(1)}%)` }
+        }
+      }
+    }
+  });
+
+  /* ── AGE (20-29:7, 30-39:17, 40-49:14, 50-59:2, 60+:3) ── */
+  new Chart(document.getElementById('ageChart'), {
+    type: 'bar',
+    data: {
+      labels: ['20–29', '30–39', '40–49', '50–59', '60+'],
+      datasets: [{
+        label: 'Respondents',
+        data: [7, 17, 14, 2, 3],
+        backgroundColor: [BLUE_SOFT, BLUE, BLUE_DARK, GREEN_MID, GREEN_DARK],
+        borderRadius: 7, borderSkipped: false
+      }]
+    },
+    options: {
+      ...base,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} respondents (${(ctx.raw/N*100).toFixed(1)}%)` } }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 4 }, grid: { color: '#e3f5fd' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  /* ── DISCIPLINE ── */
+  new Chart(document.getElementById('disciplineChart'), {
+    type: 'bar',
+    data: {
+      labels: [
+        'Education', 'Computer Science', 'Digital & Tech.',
+        'Social Sciences', 'Applied Sciences', 'Acct. & Finance',
+        'Health & Wellness', 'Library Science', 'Power Engineering',
+        'Biotechnology', 'Language'
+      ],
+      datasets: [{
+        label: 'Respondents',
+        data: [14, 13, 7, 2, 1, 1, 1, 1, 1, 1, 1],
+        backgroundColor: [
+          BLUE_DARK, BLUE, BLUE_MID,
+          GREEN_DARK, GREEN, GREEN_MID,
+          RED, RED_SOFT,
+          GRAY_DK, GRAY_MD, GRAY_LT
+        ],
+        borderRadius: 5, borderSkipped: false
+      }]
+    },
+    options: {
+      ...base,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} (${(ctx.raw/N*100).toFixed(1)}%)` } }
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#e3f5fd' }, ticks: { stepSize: 2 } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  /* ── FREQUENCY (>3/day:10, 2-3/day:6, 1/day:3, 4-6/wk:10, 1-3/wk:12, <1/wk:2) ── */
+  new Chart(document.getElementById('freqChart'), {
+    type: 'bar',
+    data: {
+      labels: ['> 3×/day', '2–3×/day', '1×/day', '4–6×/week', '1–3×/week', '< 1×/week'],
+      datasets: [{
+        label: 'Respondents',
+        data: [10, 6, 3, 10, 12, 2],
+        backgroundColor: [BLUE_DARK, BLUE, BLUE_MID, GREEN_DARK, GREEN, GRAY_MD],
+        borderRadius: 7, borderSkipped: false
+      }]
+    },
+    options: {
+      ...base,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} (${(ctx.raw/N*100).toFixed(1)}%)` } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#e3f5fd' } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  /* ── YEARS USING GENAI (<1yr:9, 1-2yr:23, 3-4yr:11) ── */
+  new Chart(document.getElementById('genaiYearsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['< 1 Year (9)', '1–2 Years (23)', '3–4 Years (11)'],
+      datasets: [{
+        data: [9, 23, 11],
+        backgroundColor: [GREEN, BLUE, BLUE_DARK],
+        borderWidth: 3, borderColor: '#fff', hoverOffset: 6
+      }]
+    },
+    options: {
+      ...base, cutout: '60%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw} respondents (${(ctx.raw/N*100).toFixed(1)}%)` } }
+      }
+    }
+  });
+
+  /* ── TEACHING EXPERIENCE vs GENAI TEACHING ── */
+  /* Teaching exp: <1yr:5, 1-5yr:8, 6-10yr:13, 11-15yr:7, >15yr:10
+     Teaching w/GenAI: <1yr:23, 1-2yr:12, 3-4yr:8, 5+:0          */
+  new Chart(document.getElementById('teachingChart'), {
+    type: 'bar',
+    data: {
+      labels: ['< 1 yr', '1–5 yrs', '6–10 yrs', '11–15 yrs', '> 15 yrs'],
+      datasets: [
+        {
+          label: 'Teaching Experience',
+          data: [5, 8, 13, 7, 10],
+          backgroundColor: BLUE,
+          borderRadius: 5, borderSkipped: false
+        },
+        {
+          label: 'Teaching w/ GenAI',
+          data: [23, 12, 8, 0, 0],
+          backgroundColor: GREEN,
+          borderRadius: 5, borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      ...base,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}` } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#e3f5fd' } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  /* ── INSTITUTIONS ── */
+  const institutions = [
+    { name: 'Tashkent University of Information Technology', count: 25, tier: 0 },
+    { name: 'Asian University Technology',                   count: 3,  tier: 1 },
+    { name: 'Karshi State Technical University',             count: 2,  tier: 1 },
+    { name: 'Univ. of Information Technologies & Mgmt.',     count: 2,  tier: 1 },
+    { name: 'Alfraganus University',                         count: 1,  tier: 2 },
+    { name: 'Institute of Tashkent Chem. & Technology',      count: 1,  tier: 2 },
+    { name: 'Nukus State Technical University',              count: 1,  tier: 2 },
+    { name: 'Qarshi State University',                       count: 1,  tier: 2 },
+    { name: 'Tashkent State Medical University',             count: 1,  tier: 2 },
+    { name: 'Tashkent State Pedagogic University',           count: 1,  tier: 2 },
+    { name: 'Tashkent State University of Economics',        count: 1,  tier: 2 },
+    { name: 'The Tashkent Institute of Chemical Technology', count: 1,  tier: 2 },
+    { name: 'University of Economics and Pedagogy',          count: 1,  tier: 2 },
+    { name: 'Uzbekistan State Institute of Arts & Culture',  count: 1,  tier: 2 },
+    { name: '*Unidentified',                                 count: 1,  tier: 2 },
+  ];
+
+  const maxCount   = institutions[0].count;
+  const tierColors = [BLUE, GREEN, GRAY_LT];
+  const listEl     = document.getElementById('instList');
+
+  institutions.forEach((inst, i) => {
+    const pct = (inst.count / maxCount * 100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = 'inst-row';
+    row.innerHTML = `
+      <span class="inst-rank">#${i + 1}</span>
+      <span class="inst-name">${inst.name}</span>
+      <div class="inst-bar-bg">
+        <div class="inst-bar" style="width:${pct}%;background:${tierColors[inst.tier]};"></div>
+      </div>
+      <span class="inst-count">${inst.count}</span>
+    `;
+    listEl.appendChild(row);
+  });
+</script>
+
+
+</body></html>
